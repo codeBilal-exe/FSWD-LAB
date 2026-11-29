@@ -15,7 +15,7 @@ Every lab, task and line of source — previewed, inspected and run in the brows
 
 <br>
 
-`07 labs` &nbsp;◆&nbsp; `30 tasks` &nbsp;◆&nbsp; `0 build steps` &nbsp;◆&nbsp; `0 frameworks in the portal` &nbsp;◆&nbsp; `1 repo, auto-indexed`
+`09 labs` &nbsp;◆&nbsp; `35 tasks` &nbsp;◆&nbsp; `0 build steps` &nbsp;◆&nbsp; `0 frameworks in the portal` &nbsp;◆&nbsp; `1 repo, auto-indexed`
 
 </div>
 
@@ -82,6 +82,7 @@ A built-in file list (`STATIC_REPO_TREE` in `portal.js`) is **merged into every 
 | A folder called `Task-3_PORTFOLIO` | A card titled **Portfolio** (prefix and underscores cleaned up) |
 | Several `.html` pages in one folder | A single multi-page task, with every page's source in its tabs |
 | `.js` files and no HTML | One source-only task per file, with Compile |
+| `.ts` files and no HTML | Source-only tasks grouped by directory, with TypeScript highlighting |
 | A folder of `.css` / `.js` with no HTML | One source-only task for the whole folder |
 | An `index.html` at the root of a lab folder | Ignored |
 
@@ -224,6 +225,29 @@ The server starts at <http://localhost:3000>. Open that address to use the e-com
 
 The collection routes support `GET`, `POST`, `PUT`/`PATCH` and `DELETE` operations. The cart route supports reading, adding, updating and removing cart items.
 
+### Lab 8 — NestJS E-commerce API
+
+Lab 8 rebuilds the Lab 7 store as a NestJS API. Install Node.js 18 or newer, then start it from the project folder:
+
+```bash
+cd LAB-8/ECOMMERCE
+npm install
+npm run start:dev
+```
+
+The API listens at <http://localhost:3001/api>. The Preview Portal lists its TypeScript application source for inspection.
+
+### Lab 9 — NestJS request pipeline
+
+Lab 9 extends the store with registration and login, JWT and role guards, request ID middleware, a response-time interceptor, DTO validation and a consistent exception filter. Start it from the project folder:
+
+```bash
+cd LAB-9/ECOMMERCE
+npm install
+```
+
+Copy `.env.example` to `.env`, set `JWT_SECRET` and `ADMIN_PASSWORD`, then run `npm run start:dev`. The API listens at <http://localhost:3002/api>. The Preview Portal groups its TypeScript source into Application, Auth, Common and Store tasks.
+
 > **Try it:** open any task from Lab 04, 05 or 06 in the portal and press **Compile**. The exercise runs in a sandbox and its console output appears in place of a preview.
 
 ## ◆ Featured project: Frostline
@@ -269,7 +293,9 @@ FSWD-LAB/
 ├── LAB-4/                      JavaScript fundamentals
 ├── LAB-5/                      advanced JavaScript, incl. transcript modules
 ├── LAB-6/                      asynchronous JavaScript
-└── LAB-7/                      student management + e-commerce APIs
+├── LAB-7/                      student management + e-commerce APIs
+├── LAB-8/                      NestJS e-commerce API
+└── LAB-9/                      NestJS request pipeline
 ```
 
 The three scripts load in a fixed order: `portal.js` builds the data and the UI, then `revamp.js` layers motion on top. `revamp.js` only adds classes and CSS variables, which is why the site still works without it.

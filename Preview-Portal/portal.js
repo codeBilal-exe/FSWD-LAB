@@ -7,7 +7,7 @@ const enc = p => p.split('/').map(encodeURIComponent).join('/');
 const APP_ROOT = new URL('../', document.currentScript?.src || location.href);
 const repoPath = path => new URL(enc(path), APP_ROOT).href;
 const lang = f =>
-    ({html: 'xml', css: 'css', js: 'javascript', json: 'json'}[ext(f)] ||
+    ({html: 'xml', css: 'css', js: 'javascript', ts: 'typescript', json: 'json'}[ext(f)] ||
      'plaintext');
 const cache = {};
 let cur, curFile, idx = 0, compiledOutput = false;
@@ -175,7 +175,39 @@ const STATIC_REPO_TREE = [
   {type: 'blob', path: 'LAB-7/Task-2_ECOMMERCE_UI/reviews.html'},
   {type: 'blob', path: 'LAB-7/Task-2_ECOMMERCE_UI/shop.html'},
   {type: 'blob', path: 'LAB-7/Task-2_ECOMMERCE_UI/signup.html'},
-  {type: 'blob', path: 'LAB-7/Task-2_ECOMMERCE_UI/store.css'}
+  {type: 'blob', path: 'LAB-7/Task-2_ECOMMERCE_UI/store.css'},
+  {type: 'blob', path: 'LAB-8/ECOMMERCE/README.md'},
+  {type: 'blob', path: 'LAB-8/ECOMMERCE/data/db.json'},
+  {type: 'blob', path: 'LAB-8/ECOMMERCE/nest-cli.json'},
+  {type: 'blob', path: 'LAB-8/ECOMMERCE/package.json'},
+  {type: 'blob', path: 'LAB-8/ECOMMERCE/src/app.module.ts'},
+  {type: 'blob', path: 'LAB-8/ECOMMERCE/src/main.ts'},
+  {type: 'blob', path: 'LAB-8/ECOMMERCE/src/store.controller.ts'},
+  {type: 'blob', path: 'LAB-8/ECOMMERCE/src/store.service.ts'},
+  {type: 'blob', path: 'LAB-8/ECOMMERCE/tsconfig.build.json'},
+  {type: 'blob', path: 'LAB-8/ECOMMERCE/tsconfig.json'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/.env.example'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/README.md'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/data/db.json'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/nest-cli.json'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/package.json'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/src/app.module.ts'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/src/auth/auth.controller.ts'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/src/auth/auth.decorators.ts'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/src/auth/auth.dto.ts'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/src/auth/auth.service.ts'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/src/auth/auth.types.ts'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/src/auth/jwt-auth.guard.ts'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/src/auth/roles.guard.ts'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/src/common/api-exception.filter.ts'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/src/common/request-id.middleware.ts'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/src/common/response-time.interceptor.ts'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/src/main.ts'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/src/store/store.controller.ts'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/src/store/store.dto.ts'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/src/store/store.service.ts'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/tsconfig.build.json'},
+  {type: 'blob', path: 'LAB-9/ECOMMERCE/tsconfig.json'}
 ];
 function includeKnownFiles(tree) {
   const files = new Map();
@@ -235,9 +267,8 @@ async function discoverLabs() {
   ].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
   LABS = folders.map(folder => {
     const labFiles = files.filter(path => path.startsWith(folder + '/'));
-    // Lab 7 is a Node.js API lab. Its HTML storefront is only a client for
-    // those APIs, so use the JavaScript files as the task preview instead of
-    // presenting the storefront as the assignment output.
+    // Labs 7-9 are backend API labs. Lab 7's HTML storefront is only a client
+    // for its APIs, so list source tasks instead of treating it as the output.
     const taskPages = labFiles.filter(
         path => /\.html?$/i.test(path) &&
             !/^LAB-7$/i.test(folder) &&
@@ -262,7 +293,7 @@ async function discoverLabs() {
     ];
     const directJs = labFiles.filter(
         file => file.slice(0, file.lastIndexOf('/')) === folder &&
-            /\.js$/i.test(file));
+            /\.(js|ts)$/i.test(file));
     if (!directPages.length)
       directJs.forEach(
           file => units.push(
@@ -270,7 +301,7 @@ async function discoverLabs() {
     const htmlDirs =
         new Set(taskPages.map(page => page.slice(0, page.lastIndexOf('/'))));
     const sourceDirs =
-        [...new Set(labFiles.filter(file => /\.(css|js)$/i.test(file))
+        [...new Set(labFiles.filter(file => /\.(css|js|ts)$/i.test(file))
                         .map(file => file.slice(0, file.lastIndexOf('/'))))]
             .filter(
                 dir => dir !== folder && !htmlDirs.has(dir) &&
@@ -283,12 +314,13 @@ async function discoverLabs() {
               file => file.slice(0, file.lastIndexOf('/')) === unit.dir &&
                   ( /^LAB-7$/i.test(folder) ?
                         /\.(js|json)$/i.test(file) :
-                        /\.(html?|css|js|json)$/i.test(file)));
+                        /\.(html?|css|js|ts|json)$/i.test(file)));
       if (unit.page && !related.includes(unit.page)) related.unshift(unit.page);
       const name = unit.page ?
           readableName(unit.page, unit.pages.length) :
-          (unit.sourceFile ? base(unit.sourceFile).replace(/\.js$/i, '') :
-                             unit.dir.split('/').pop())
+          (unit.sourceFile ? base(unit.sourceFile).replace(/\.(js|ts)$/i, '') :
+                             (unit.dir.split('/').pop().toLowerCase() === 'src' ?
+                                  'Application' : unit.dir.split('/').pop()))
                   .replace(/[_-]+/g, ' ')
                   .replace(/\b\w/g, c => c.toUpperCase()) ||
               'Source Files';
@@ -299,6 +331,8 @@ async function discoverLabs() {
         name,
         desc: /^LAB-7$/i.test(folder) ?
             `Node.js JavaScript source for ${name}. Open the source to inspect the API implementation.` :
+            /^LAB-[89]$/i.test(folder) ?
+            `NestJS TypeScript source for ${name}. Open the tabs to inspect the API implementation.` :
             previewable ?
             `Live preview of ${
                 name}. Use the source tabs to inspect all pages and assets in this task.` :
