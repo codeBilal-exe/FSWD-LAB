@@ -15,7 +15,7 @@ Every lab, task and line of source — previewed, inspected and run in the brows
 
 <br>
 
-`09 labs` &nbsp;◆&nbsp; `35 tasks` &nbsp;◆&nbsp; `0 build steps` &nbsp;◆&nbsp; `0 frameworks in the portal` &nbsp;◆&nbsp; `1 repo, auto-indexed`
+`10 labs` &nbsp;◆&nbsp; `45 tasks` &nbsp;◆&nbsp; `0 build steps` &nbsp;◆&nbsp; `0 frameworks in the portal` &nbsp;◆&nbsp; `1 repo, auto-indexed`
 
 </div>
 
@@ -248,6 +248,23 @@ npm install
 
 Copy `.env.example` to `.env`, set `JWT_SECRET` and `ADMIN_PASSWORD`, then run `npm run start:dev`. The API listens at <http://localhost:3002/api>. The Preview Portal groups its TypeScript source into Application, Auth, Common and Store tasks.
 
+### Lab 10 — PostgreSQL E-commerce API
+
+Lab 10 replaces the local JSON store with PostgreSQL and TypeORM, organized into feature modules for users, auth, customers, products, reviews, cart and orders. Install Node.js 18+ and PostgreSQL, then set up the API from its project folder:
+
+```bash
+cd LAB-10/ECOMMERCE_backend_with_DB_PGSQL
+npm install
+npm run setup:env
+# Set DB_PASSWORD, JWT_SECRET and ADMIN_PASSWORD in .env
+npm run db:check
+npm run db:migrate
+npm run db:seed       # optional sample data
+npm run start:dev
+```
+
+The API listens at <http://localhost:3002/api>. Postman collection and environment files are in `postman/`.
+
 > **Try it:** open any task from Lab 04, 05 or 06 in the portal and press **Compile**. The exercise runs in a sandbox and its console output appears in place of a preview.
 
 ## ◆ Featured project: Frostline
@@ -295,7 +312,8 @@ FSWD-LAB/
 ├── LAB-6/                      asynchronous JavaScript
 ├── LAB-7/                      student management + e-commerce APIs
 ├── LAB-8/                      NestJS e-commerce API
-└── LAB-9/                      NestJS request pipeline
+├── LAB-9/                      NestJS request pipeline
+└── LAB-10/                     PostgreSQL e-commerce API
 ```
 
 The three scripts load in a fixed order: `portal.js` builds the data and the UI, then `revamp.js` layers motion on top. `revamp.js` only adds classes and CSS variables, which is why the site still works without it.

@@ -1,0 +1,35 @@
+import { DataSourceOptions } from 'typeorm';
+import { CartItemEntity } from './entities/cart-item.entity';
+import { CustomerEntity } from './entities/customer.entity';
+import { OrderItemEntity } from './entities/order-item.entity';
+import { OrderEntity } from './entities/order.entity';
+import { ProductEntity } from './entities/product.entity';
+import { ReviewEntity } from './entities/review.entity';
+import { UserEntity } from './entities/user.entity';
+import { InitialSchema1764547200000 } from './migrations/1764547200000-InitialSchema';
+
+export function databaseOptions(): DataSourceOptions {
+  return {
+    type: 'postgres',
+    host: process.env.DB_HOST || 'localhost',
+    port: Number(process.env.DB_PORT) || 5432,
+    database: process.env.DB_NAME || '241914_Ecommerce',
+    username: process.env.DB_USER || 'postgres',
+    password: process.env.DB_PASSWORD || '',
+    ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
+    entities: [
+      UserEntity,
+      CustomerEntity,
+      ProductEntity,
+      ReviewEntity,
+      CartItemEntity,
+      OrderEntity,
+      OrderItemEntity,
+    ],
+    migrations: [InitialSchema1764547200000],
+    // Tables are owned by the migration (same SQL as scripts/db-migrate.js), never by synchronize.
+    synchronize: false,
+    migrationsRun: true,
+    logging: process.env.DB_LOGGING === 'true',
+  };
+}
