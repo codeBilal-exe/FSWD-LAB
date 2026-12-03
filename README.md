@@ -230,7 +230,7 @@ The collection routes support `GET`, `POST`, `PUT`/`PATCH` and `DELETE` operatio
 Lab 8 rebuilds the Lab 7 store as a NestJS API. Install Node.js 18 or newer, then start it from the project folder:
 
 ```bash
-cd LAB-8/ECOMMERCE
+cd LAB-8/ECOMMERCE_without_complete_flow
 npm install
 npm run start:dev
 ```
@@ -242,7 +242,7 @@ The API listens at <http://localhost:3001/api>. The Preview Portal lists its Typ
 Lab 9 extends the store with registration and login, JWT and role guards, request ID middleware, a response-time interceptor, DTO validation and a consistent exception filter. Start it from the project folder:
 
 ```bash
-cd LAB-9/ECOMMERCE
+cd LAB-9/ECOMMERCE_backend_local_store
 npm install
 ```
 

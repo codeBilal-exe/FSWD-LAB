@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { AuthUser, StoredUser } from './auth.types';
-import { StoreService } from '../store/store.service';
+import { UsersService } from '../users/users.service';
 
 type TokenPayload = { sub: number; email: string; exp: number };
 
@@ -14,25 +14,25 @@ export class AuthService implements OnModuleInit {
   private readonly secret = process.env.JWT_SECRET || 'local-development-secret-change-me';
   private readonly lifetime = Number(process.env.JWT_EXPIRES_IN_SECONDS) || 3600;
 
-  constructor(private readonly store: StoreService) {}
+  constructor(private readonly users: UsersService) {}
 
   async onModuleInit() {
     const email = (process.env.ADMIN_EMAIL || 'admin@frostline.local').toLowerCase();
-    if (!this.store.findUserByEmail(email)) {
+    if (!this.users.findByEmail(email)) {
       const password = process.env.ADMIN_PASSWORD || 'Admin123!';
       const { hash, salt } = await this.hashPassword(password);
-      this.store.addUser('Store Admin', email, hash, salt, 'admin');
+      this.users.create('Store Admin', email, hash, salt, 'admin');
     }
   }
 
   async register(name: string, email: string, password: string) {
     const { hash, salt } = await this.hashPassword(password);
-    const user = this.store.addUser(name, email, hash, salt, 'customer');
+    const user = this.users.create(name, email, hash, salt, 'customer');
     return this.issueToken(user);
   }
 
   async login(email: string, password: string) {
-    const user = this.store.findUserByEmail(email.toLowerCase());
+    const user = this.users.findByEmail(email.toLowerCase());
     if (!user || !(await this.passwordMatches(password, user))) {
       throw new UnauthorizedException('Email or password is incorrect.');
     }
@@ -63,7 +63,7 @@ export class AuthService implements OnModuleInit {
     if (!Number.isInteger(claims.sub) || claims.exp <= Math.floor(Date.now() / 1000)) {
       throw new UnauthorizedException('Access token has expired.');
     }
-    const user = this.store.findUserByEmail(claims.email);
+    const user = this.users.findByEmail(claims.email);
     if (!user || user.id !== claims.sub) {
       throw new UnauthorizedException('Account is no longer available.');
     }
