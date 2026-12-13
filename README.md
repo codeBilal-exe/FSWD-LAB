@@ -267,7 +267,7 @@ The API listens at <http://localhost:3002/api>. Postman collection and environme
 
 ### Lab 11 — React E-commerce Store
 
-Lab 11 rebuilds the Northstar storefront with React components and state. The product catalogue supports category filters, search and sorting; customers can add products to a cart, adjust quantities and remove items. Cart state persists in browser `localStorage`.
+Lab 11 rebuilds the Northstar storefront with reusable React components and state. The catalogue supports category filters, search and sorting; customers can add products to a cart, adjust quantities and remove items. Cart state persists in browser `localStorage`. Checkout collects contact and shipping information, calculates delivery and tax from the cart, validates the form, and displays an order confirmation. Product photography is stored locally in the project assets.
 
 ```bash
 cd LAB-11/ECOMMERCE_REACT
@@ -275,7 +275,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. The checkout button is a front-end demonstration.
+Open the local URL printed by Vite. Checkout is a front-end coursework demo; it does not process payments or send orders to a backend.
 
 For future React projects, create each app from Vite's React starter so React and React DOM are recorded in that project's own `package.json`:
 
