@@ -15,7 +15,7 @@ Every lab, task and line of source — previewed, inspected and run in the brows
 
 <br>
 
-`10 labs` &nbsp;◆&nbsp; `45 tasks` &nbsp;◆&nbsp; `0 build steps` &nbsp;◆&nbsp; `0 frameworks in the portal` &nbsp;◆&nbsp; `1 repo, auto-indexed`
+`11 labs` &nbsp;◆&nbsp; `46 tasks` &nbsp;◆&nbsp; `0 build steps` &nbsp;◆&nbsp; `0 frameworks in the portal` &nbsp;◆&nbsp; `1 repo, auto-indexed`
 
 </div>
 
@@ -265,6 +265,29 @@ npm run start:dev
 
 The API listens at <http://localhost:3002/api>. Postman collection and environment files are in `postman/`.
 
+### Lab 11 — React E-commerce Store
+
+Lab 11 rebuilds the Northstar storefront with React components and state. The product catalogue supports category filters, search and sorting; customers can add products to a cart, adjust quantities and remove items. Cart state persists in browser `localStorage`.
+
+```bash
+cd LAB-11/ECOMMERCE_REACT
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite. The checkout button is a front-end demonstration.
+
+For future React projects, create each app from Vite's React starter so React and React DOM are recorded in that project's own `package.json`:
+
+```bash
+npm create vite@latest my-react-project -- --template react
+cd my-react-project
+npm install
+npm run dev
+```
+
+React is intentionally installed per project rather than globally. This keeps each app's dependencies explicit and lets projects use different compatible versions.
+
 > **Try it:** open any task from Lab 04, 05 or 06 in the portal and press **Compile**. The exercise runs in a sandbox and its console output appears in place of a preview.
 
 ## ◆ Featured project: Frostline
@@ -313,7 +336,8 @@ FSWD-LAB/
 ├── LAB-7/                      student management + e-commerce APIs
 ├── LAB-8/                      NestJS e-commerce API
 ├── LAB-9/                      NestJS request pipeline
-└── LAB-10/                     PostgreSQL e-commerce API
+├── LAB-10/                     PostgreSQL e-commerce API
+└── LAB-11/                     React e-commerce storefront
 ```
 
 The three scripts load in a fixed order: `portal.js` builds the data and the UI, then `revamp.js` layers motion on top. `revamp.js` only adds classes and CSS variables, which is why the site still works without it.
