@@ -73,9 +73,9 @@ npm run db:seed
 
 - `db:check` verifies connectivity and reports the current database and user.
 - `db:migrate` creates the database if necessary and creates the required tables.
-- `db:seed` optionally inserts additional sample products, customers, reviews, carts, and an order.
+- `db:seed` idempotently inserts the single test product when it is missing; it does not create demo customers, reviews, carts, or orders.
 
-The migration also inserts six starter products and can be run repeatedly. Running the migration from the application or running it manually does not remove existing data.
+The initial migration inserts one starter test product into a new database. The shipping/COD migration adds delivery address and cash-on-delivery fields to orders. Existing product and order data is retained.
 
 To create the database manually, run:
 
@@ -126,7 +126,7 @@ The application uses these primary entities and tables:
 - `products`: catalog products, prices, and stock
 - `reviews`: customer product reviews
 - `carts`: cart products and quantities
-- `orders`: customer checkout records
+- `orders`: customer checkout records, delivery address, fulfillment status, and COD payment status
 - `order_items`: product snapshots captured during checkout
 
 Related records use foreign keys and appropriate cascade or null behavior where defined by the schema.
@@ -174,8 +174,9 @@ postman/                     Postman collection and environment
 | GET | `/api/customers` | Admin |
 | GET, POST | `/api/cart/me`, `/api/cart/me/items` | Customer |
 | PATCH, DELETE | `/api/cart/me/items/:productId` | Customer |
-| POST | `/api/orders` | Customer |
+| POST | `/api/orders` | Customer checkout; requires a shipping address and records cash on delivery |
 | GET | `/api/orders`, `/api/orders/:id` | Customer's own orders or all for admin |
+| PATCH | `/api/orders/:id/status` | Admin; advance fulfillment or cancel and restock |
 
 Send the access token with protected requests:
 

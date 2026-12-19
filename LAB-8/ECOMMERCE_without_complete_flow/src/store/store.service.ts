@@ -48,7 +48,7 @@ export class StoreService {
       products: ['name', 'category', 'price'],
       customers: ['name', 'email'],
       reviews: ['productId', 'customerName', 'rating', 'comment'],
-      orders: ['customerId', 'items'],
+      orders: ['customerId', 'items', 'total', 'shippingAddress'],
     };
     const missing = required[resource].filter(
       (field) => record[field] === undefined || record[field] === '',
@@ -72,6 +72,30 @@ export class StoreService {
     }
     if (resource === 'orders' && !Array.isArray(record.items)) {
       throw new BadRequestException('items must be an array.');
+    }
+    if (resource === 'orders') {
+      const address = record.shippingAddress;
+      const addressFields = ['firstName', 'lastName', 'phone', 'addressLine1', 'city', 'region', 'postalCode', 'country'];
+      if (!address || typeof address !== 'object' || Array.isArray(address)) {
+        throw new BadRequestException('shippingAddress must be an object.');
+      }
+      const missingAddress = addressFields.filter((field) => !String((address as Record<string, unknown>)[field] || '').trim());
+      if (missingAddress.length) {
+        throw new BadRequestException(`Required shippingAddress fields: ${missingAddress.join(', ')}.`);
+      }
+      if (!Number.isFinite(Number(record.total)) || Number(record.total) < 0) {
+        throw new BadRequestException('total must be a non-negative number.');
+      }
+      if (record.paymentMethod !== undefined && record.paymentMethod !== 'cash_on_delivery') {
+        throw new BadRequestException('Only cash on delivery is supported.');
+      }
+      const expectedPaymentStatus = record.status === 'delivered' ? 'paid' : 'pending';
+      if (record.paymentStatus !== undefined && record.paymentStatus !== expectedPaymentStatus) {
+        throw new BadRequestException(`paymentStatus must be ${expectedPaymentStatus} for this order status.`);
+      }
+      if (record.status !== undefined && !['placed', 'processing', 'shipped', 'delivered', 'cancelled'].includes(String(record.status))) {
+        throw new BadRequestException('Use a supported order status.');
+      }
     }
   }
 
@@ -98,6 +122,7 @@ export class StoreService {
     this.validate(resource, record);
     const created = {
       ...record,
+      ...(resource === 'orders' ? { status: 'placed', paymentMethod: 'cash_on_delivery', paymentStatus: 'pending' } : {}),
       id: Math.max(0, ...data[resource].map((item) => item.id)) + 1,
       createdAt: new Date().toISOString(),
     } as RecordItem;
@@ -115,9 +140,30 @@ export class StoreService {
     const data = this.read();
     const index = data[resource].findIndex((item) => item.id === id);
     if (index < 0) throw new NotFoundException('Record not found.');
+    const changes = this.object(body);
+    if (resource === 'orders' && changes.status !== undefined) {
+      const current = data.orders[index];
+      const nextStatuses: Record<string, string[]> = {
+        placed: ['processing', 'cancelled'],
+        processing: ['shipped', 'cancelled'],
+        shipped: ['delivered'],
+        delivered: [],
+        cancelled: [],
+      };
+      if (!nextStatuses[String(current.status || 'placed')]?.includes(String(changes.status))) {
+        throw new BadRequestException(`Order cannot move from ${String(current.status || 'placed')} to ${String(changes.status)}.`);
+      }
+      if (changes.status === 'cancelled' && Array.isArray(current.items)) {
+        for (const item of current.items as Array<Record<string, unknown>>) {
+          const product = data.products.find((entry) => entry.id === Number(item.productId));
+          if (product) product.stock = Number(product.stock || 0) + Number(item.quantity || 0);
+        }
+      }
+      if (changes.status === 'delivered') changes.paymentStatus = 'paid';
+    }
     const updated = {
       ...data[resource][index],
-      ...this.object(body),
+      ...changes,
       id,
       updatedAt: new Date().toISOString(),
     } as RecordItem;

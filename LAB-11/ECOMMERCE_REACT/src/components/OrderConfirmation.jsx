@@ -29,8 +29,16 @@ export default function OrderConfirmation({ order, onContinueShopping }) {
           <span>Total</span>
           <strong>{formatCurrency(order.total)}</strong>
         </div>
+        <div className="confirmation-meta">
+          <span>Payment</span>
+          <strong>Cash on delivery</strong>
+        </div>
+        <div className="confirmation-meta">
+          <span>Delivery address</span>
+          <strong>{order.shippingAddress?.addressLine1}, {order.shippingAddress?.city}, {order.shippingAddress?.region} {order.shippingAddress?.postalCode}, {order.shippingAddress?.country}</strong>
+        </div>
         <p className="checkout-demo-note">
-          This is a coursework demo. No payment was processed.
+          Demo order placed. Pay {formatCurrency(order.total)} to the courier on delivery.
         </p>
       </section>
       <button className="dark-button" onClick={onContinueShopping}>

@@ -81,12 +81,7 @@ export class InitialSchema1764547200000 implements MigrationInterface {
       INSERT INTO products (name, category, description, price, stock)
       SELECT seed.name, seed.category, seed.description, seed.price, seed.stock
       FROM (VALUES
-        ('Studio Wireless Headphones', 'Audio', 'Immersive sound with soft, all-day ear cushions.', 129, 24),
-        ('Everyday Carry Tote', 'Accessories', 'A durable, roomy companion for your daily routine.', 58, 38),
-        ('Form Everyday Watch', 'Accessories', 'A quiet classic for every day.', 89, 17),
-        ('Halo Portable Lamp', 'Home', 'A softer glow, wherever you are.', 64, 21),
-        ('Cloud Knit Throw', 'Home', 'A soft layer for slow mornings and quiet evenings.', 76, 13),
-        ('Arc Ceramic Mug Set', 'Home', 'Hand-finished mugs made for everyday rituals.', 42, 31)
+        ('Studio Wireless Headphones', 'Audio', 'A starter product for testing the new store database.', 129, 24)
       ) AS seed(name, category, description, price, stock)
       WHERE NOT EXISTS (SELECT 1 FROM products);
     `);

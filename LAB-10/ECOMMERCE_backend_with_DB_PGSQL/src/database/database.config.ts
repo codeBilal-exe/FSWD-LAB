@@ -7,6 +7,7 @@ import { ProductEntity } from './entities/product.entity';
 import { ReviewEntity } from './entities/review.entity';
 import { UserEntity } from './entities/user.entity';
 import { InitialSchema1764547200000 } from './migrations/1764547200000-InitialSchema';
+import { AddShippingAndCod1800000000000 } from './migrations/1800000000000-AddShippingAndCod';
 
 export function databaseOptions(): DataSourceOptions {
   return {
@@ -26,7 +27,7 @@ export function databaseOptions(): DataSourceOptions {
       OrderEntity,
       OrderItemEntity,
     ],
-    migrations: [InitialSchema1764547200000],
+    migrations: [InitialSchema1764547200000, AddShippingAndCod1800000000000],
     // Tables are owned by the migration (same SQL as scripts/db-migrate.js), never by synchronize.
     synchronize: false,
     migrationsRun: true,

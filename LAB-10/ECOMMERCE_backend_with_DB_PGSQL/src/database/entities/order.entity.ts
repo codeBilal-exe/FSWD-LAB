@@ -17,6 +17,25 @@ export class OrderEntity {
   @Column({ type: 'varchar', length: 20, default: 'placed' })
   status!: string;
 
+  @Column({ name: 'shipping_address', type: 'jsonb', nullable: true })
+  shippingAddress!: {
+    firstName: string;
+    lastName: string;
+    phone: string;
+    addressLine1: string;
+    addressLine2?: string;
+    city: string;
+    region: string;
+    postalCode: string;
+    country: string;
+  } | null;
+
+  @Column({ name: 'payment_method', type: 'varchar', length: 30, default: 'cash_on_delivery' })
+  paymentMethod!: string;
+
+  @Column({ name: 'payment_status', type: 'varchar', length: 20, default: 'pending' })
+  paymentStatus!: string;
+
   @Column({ name: 'created_at', type: 'timestamptz', default: () => 'NOW()' })
   createdAt!: Date;
 

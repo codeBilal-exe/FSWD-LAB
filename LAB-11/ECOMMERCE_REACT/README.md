@@ -24,11 +24,12 @@ npm run build
 - Add products to the bag, adjust quantities, and remove items.
 - Save the bag in browser `localStorage` and restore it on reload.
 - Enter contact and shipping information at checkout.
-- Choose standard or express delivery. Shipping, tax, and the total update from the current bag.
-- Validate the required checkout fields and show an order confirmation when the form is submitted.
+- Enter a delivery address and phone number at checkout.
+- Select cash on delivery; the demo does not request card details.
+- Validate checkout fields and show a COD order confirmation with its delivery address.
 - Use the Northstar favicon and brand mark included with the project.
 
-Checkout is a front-end coursework demonstration. The form does not send an order to a server, process a payment, or save card details.
+Checkout is a front-end coursework demonstration. It creates an in-memory confirmation with delivery details and COD; it does not send the order to a server.
 
 ## React concepts
 

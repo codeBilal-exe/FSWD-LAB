@@ -699,7 +699,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Checkout succeeds', function () { pm.response.to.have.status(201); });",
-                  "const body = pm.response.json(); pm.collectionVariables.set('orderId', body.id);"
+                  "const body = pm.response.json(); pm.collectionVariables.set('orderId', body.id); pm.test('Cash on delivery is selected', function () { pm.expect(body.paymentMethod).to.eql('cash_on_delivery'); }); pm.test('Order starts placed and unpaid', function () { pm.expect(body.status).to.eql('placed'); pm.expect(body.paymentStatus).to.eql('pending'); });"
                 ]
               }
             }
@@ -711,8 +711,22 @@
                 "key": "Authorization",
                 "value": "Bearer {{customerToken}}",
                 "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shippingAddress\": {\n    \"firstName\": \"Sam\",\n    \"lastName\": \"Customer\",\n    \"phone\": \"+923001234567\",\n    \"addressLine1\": \"12 Main Street\",\n    \"city\": \"Lahore\",\n    \"region\": \"Punjab\",\n    \"postalCode\": \"54000\",\n    \"country\": \"Pakistan\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/orders",
               "host": [
@@ -790,6 +804,45 @@
               ],
               "path": [
                 "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Process Order",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"processing\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{orderId}}",
+                "status"
               ]
             }
           },

@@ -25,4 +25,4 @@ The API starts at `http://localhost:3001/api`. Set `PORT` to use a different por
 | GET, POST, DELETE | `/cart/:customerId` | Read, add to, or clear a cart |
 | PATCH, DELETE | `/cart/:customerId/:productId` | Update or remove a cart item |
 
-Use JSON request bodies. For example, add a product with `{"name":"Desk Lamp","category":"Home","price":35,"stock":10}`.
+Use JSON request bodies. For example, add a product with `{"name":"Desk Lamp","category":"Home","price":35,"stock":10}`. Order records require `customerId`, `items`, `total`, and a `shippingAddress` containing first/last name, phone, address, city, region, postal code, and country. Orders are created with `status: placed`, `paymentMethod: cash_on_delivery`, and `paymentStatus: pending`; no card fields are accepted. This first API lab keeps its generic CRUD routes, while the authenticated admin workflow is introduced in Lab 9.

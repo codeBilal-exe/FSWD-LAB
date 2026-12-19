@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -15,9 +16,15 @@ type Product = {
 };
 type Customer = { id: number; name: string; email: string; createdAt: string };
 type CartLine = { productId: number; quantity: number };
+type ShippingAddress = {
+  firstName: string; lastName: string; phone: string; addressLine1: string;
+  addressLine2?: string; city: string; region: string; postalCode: string; country: string;
+};
 type Order = {
   id: number; customerId: number; items: Array<{ productId: number; name: string; price: number; quantity: number }>;
-  total: number; status: 'placed'; createdAt: string;
+  total: number; shippingAddress: ShippingAddress; paymentMethod: 'cash_on_delivery';
+  paymentStatus: 'pending' | 'paid'; status: 'placed' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+  createdAt: string; updatedAt?: string;
 };
 type Database = {
   products: Product[]; customers: Customer[]; users: StoredUser[];
@@ -160,7 +167,7 @@ export class StoreService {
     return { customerId, items: db.carts[String(customerId)] };
   }
 
-  checkout(user: AuthUser) {
+  checkout(user: AuthUser, shippingAddress: ShippingAddress) {
     const customerId = this.customerId(user);
     const db = this.read();
     const cart = db.carts[String(customerId)] || [];
@@ -181,10 +188,41 @@ export class StoreService {
     });
     const order: Order = {
       id: this.nextId(db.orders), customerId, items, total,
+      shippingAddress, paymentMethod: 'cash_on_delivery', paymentStatus: 'pending',
       status: 'placed', createdAt: new Date().toISOString(),
     };
     db.orders.push(order);
     db.carts[String(customerId)] = [];
+    this.save(db);
+    return order;
+  }
+
+  updateOrderStatus(user: AuthUser, orderId: number, status: Order['status']) {
+    if (user.role !== 'admin') throw new ForbiddenException('Only an administrator can update order fulfillment.');
+    const db = this.read();
+    const order = db.orders.find((item) => item.id === orderId);
+    if (!order) throw new NotFoundException('Order not found.');
+    const nextStatuses: Record<string, string[]> = {
+      placed: ['processing', 'cancelled'],
+      processing: ['shipped', 'cancelled'],
+      shipped: ['delivered'],
+      delivered: [],
+      cancelled: [],
+    };
+    if (!nextStatuses[order.status]?.includes(status)) {
+      throw new ConflictException(`Order cannot move from ${order.status} to ${status}.`);
+    }
+    if (status === 'cancelled') {
+      for (const item of order.items) {
+        const product = db.products.find((entry) => entry.id === item.productId);
+        if (product) product.stock = Number(product.stock || 0) + item.quantity;
+      }
+    }
+    order.status = status;
+    order.paymentMethod = order.paymentMethod || 'cash_on_delivery';
+    order.paymentStatus = order.paymentStatus || 'pending';
+    if (status === 'delivered') order.paymentStatus = 'paid';
+    order.updatedAt = new Date().toISOString();
     this.save(db);
     return order;
   }

@@ -7,7 +7,7 @@ export class ReviewsService {
   findAll() { return this.store.getAll('reviews'); }
   findOne(id: string) { return this.store.getOne('reviews', id); }
   findForProduct(productId: string) {
-    return (this.store.getAll('reviews') as Array<{ productId: number }>).filter(
+    return (this.store.getAll('reviews') as unknown as Array<{ productId: number }>).filter(
       (review) => review.productId === Number(productId),
     );
   }

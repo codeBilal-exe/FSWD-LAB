@@ -35,9 +35,11 @@ Request
 | --- | --- |
 | Public | Product and review reads; register and login |
 | Customer | Own cart, checkout, own order history, submit reviews |
-| Admin | Create/update/delete products; list customers; view every order |
+| Admin | Create/update/delete products; list customers; view every order; manage fulfillment |
 
 Registering always creates a customer. Admin role is assigned only to the configured startup admin, never from a public request body. Customers can only access their own cart and orders because their IDs come from the verified token.
+
+Checkout requires a delivery address and records `paymentMethod: cash_on_delivery` with `paymentStatus: pending`. Admins advance orders from placed to processing, shipped, and delivered; cancellation is allowed before shipping and returns the reserved quantities to stock. Delivered COD orders are marked paid.
 
 ## Routes
 
@@ -55,8 +57,9 @@ Registering always creates a customer. Admin role is assigned only to the config
 | GET | `/cart/me` | Customer |
 | POST | `/cart/me/items` | Customer |
 | PATCH, DELETE | `/cart/me/items/:productId` | Customer |
-| POST | `/orders` | Customer checkout from cart |
+| POST | `/orders` | Customer checkout from cart; requires a shipping address and records cash on delivery |
 | GET | `/orders`, `/orders/:id` | Customer's own orders or all for admin |
+| PATCH | `/orders/:id/status` | Admin advances fulfillment or cancels and restocks an order |
 
 For protected routes send `Authorization: Bearer <accessToken>`. Example customer registration body:
 

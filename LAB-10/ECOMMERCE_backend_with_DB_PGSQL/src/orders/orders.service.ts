@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { AuthUser } from '../common/models';
@@ -7,6 +7,8 @@ import { CartItemEntity } from '../database/entities/cart-item.entity';
 import { OrderItemEntity } from '../database/entities/order-item.entity';
 import { OrderEntity } from '../database/entities/order.entity';
 import { ProductEntity } from '../database/entities/product.entity';
+import { CheckoutDto } from './dto/checkout.dto';
+import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 
 export interface OrderResponse {
   id: number;
@@ -14,6 +16,9 @@ export interface OrderResponse {
   items: Array<{ productId: number; name: string; price: number; quantity: number }>;
   total: number;
   status: string;
+  shippingAddress: OrderEntity['shippingAddress'];
+  paymentMethod: string;
+  paymentStatus: string;
   createdAt: Date;
 }
 
@@ -43,11 +48,14 @@ export class OrdersService {
       })),
       total: order.total,
       status: order.status,
+      shippingAddress: order.shippingAddress,
+      paymentMethod: order.paymentMethod,
+      paymentStatus: order.paymentStatus,
       createdAt: order.createdAt,
     };
   }
 
-  async checkout(user: AuthUser): Promise<OrderResponse> {
+  async checkout(user: AuthUser, dto: CheckoutDto): Promise<OrderResponse> {
     const customerId = this.customerId(user);
 
     // Everything below commits together or rolls back together.
@@ -93,12 +101,66 @@ export class OrdersService {
           customerId,
           total: Math.round(total * 100) / 100,
           status: 'placed',
+          shippingAddress: dto.shippingAddress,
+          paymentMethod: 'cash_on_delivery',
+          paymentStatus: 'pending',
         }),
       );
       for (const item of items) item.orderId = order.id;
       await manager.save(items);
       await manager.delete(CartItemEntity, { customerId });
 
+      return this.toResponse(order, items);
+    });
+  }
+
+  async updateStatus(id: number, status: UpdateOrderStatusDto['status'], user: AuthUser): Promise<OrderResponse> {
+    if (user.role !== Role.ADMIN) throw new ForbiddenException('Only an administrator can update order fulfillment.');
+
+    return this.dataSource.transaction(async (manager) => {
+      const order = await manager
+        .getRepository(OrderEntity)
+        .createQueryBuilder('storeOrder')
+        .setLock('pessimistic_write')
+        .where('storeOrder.id = :id', { id })
+        .getOne();
+      if (!order) throw new NotFoundException('Order not found.');
+
+      const nextStatuses: Record<string, string[]> = {
+        placed: ['processing', 'cancelled'],
+        processing: ['shipped', 'cancelled'],
+        shipped: ['delivered'],
+        delivered: [],
+        cancelled: [],
+      };
+      if (!nextStatuses[order.status]?.includes(status)) {
+        throw new ConflictException(`Order cannot move from ${order.status} to ${status}.`);
+      }
+
+      const items = await manager.find(OrderItemEntity, {
+        where: { orderId: order.id },
+        order: { productId: 'ASC' },
+      });
+      if (status === 'cancelled') {
+        for (const item of items) {
+          const product = await manager
+            .getRepository(ProductEntity)
+            .createQueryBuilder('product')
+            .setLock('pessimistic_write')
+            .where('product.id = :productId', { productId: item.productId })
+            .getOne();
+          if (product) {
+            await manager.update(ProductEntity, { id: product.id }, {
+              stock: product.stock + item.quantity,
+              updatedAt: new Date(),
+            });
+          }
+        }
+      }
+
+      order.status = status;
+      if (status === 'delivered') order.paymentStatus = 'paid';
+      await manager.save(order);
       return this.toResponse(order, items);
     });
   }
