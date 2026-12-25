@@ -28,8 +28,8 @@ The GitHub workflow can publish images, but it does not need Docker Hub credenti
 
 ## Neon and Render deployment
 
-1. Create a PostgreSQL project in Neon. Copy the pooled connection string and keep it private. Neon’s URI includes TLS settings; the backend also enables TLS when `DATABASE_URL` is set.
-2. Create a Render **Web Service** from the GitHub repository for the backend. Set **Root Directory** to `LAB-13/backend`, **Runtime** to **Docker**, and leave the port as `3002` (Render detects `EXPOSE 3002`).
+1. Create a PostgreSQL project in Neon. Copy the pooled connection string (the hostname includes `-pooler`) and keep it private. Neon’s connection URI includes TLS settings; the backend also enables TLS when `DATABASE_URL` is set. ([Neon connection strings](https://neon.tech/docs/connect/connect-from-any-app))
+2. Create a Render **Web Service** from the GitHub repository for the backend. Set **Root Directory** to `LAB-13/backend` and **Runtime** to **Docker**. The image exposes Render’s default web port `10000`; the app reads Render’s `PORT` environment variable. ([Render Docker docs](https://render.com/docs/docker), [Render web services](https://render.com/docs/web-services))
 3. Add backend environment variables in Render:
 
    | Name | Value |
@@ -38,7 +38,6 @@ The GitHub workflow can publish images, but it does not need Docker Hub credenti
    | `JWT_SECRET` | long random secret |
    | `ADMIN_EMAIL` | administrator login email |
    | `ADMIN_PASSWORD` | unique strong password |
-   | `PORT` | `3002` |
 
    TypeORM runs the included migrations when the backend starts. The backend URL should respond at `/api/products` (for example, `https://your-api.onrender.com/api/products`).
 
