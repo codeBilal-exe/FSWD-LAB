@@ -32,13 +32,13 @@ jobs:
           context: ./LAB-13/backend
           push: ${{ github.event_name != 'pull_request' }}
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/northstar-lab13-backend:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/northstar-lab13-backend:${{ github.sha }}
+            ${{ github.event_name == 'pull_request' && 'northstar-lab13-backend:ci' || format('{0}/northstar-lab13-backend:latest', secrets.DOCKERHUB_USERNAME) }}
+            ${{ github.event_name == 'pull_request' && 'northstar-lab13-backend:ci' || format('{0}/northstar-lab13-backend:{1}', secrets.DOCKERHUB_USERNAME, github.sha) }}
       - name: Build frontend image
         uses: docker/build-push-action@v6
         with:
           context: ./LAB-13/frontend
           push: ${{ github.event_name != 'pull_request' }}
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/northstar-lab13-frontend:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/northstar-lab13-frontend:${{ github.sha }}
+            ${{ github.event_name == 'pull_request' && 'northstar-lab13-frontend:ci' || format('{0}/northstar-lab13-frontend:latest', secrets.DOCKERHUB_USERNAME) }}
+            ${{ github.event_name == 'pull_request' && 'northstar-lab13-frontend:ci' || format('{0}/northstar-lab13-frontend:{1}', secrets.DOCKERHUB_USERNAME, github.sha) }}
